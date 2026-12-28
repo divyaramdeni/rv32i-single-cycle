@@ -115,6 +115,8 @@ class Generator:
         for n in range(1, 32):             # give every register a value
             value = r.choice([r.getrandbits(32), r.choice(CORNERS)])
             words += load_const(n, 0x2000 if n == BASE else value)
+        for offset in range(-32, 32, 4):   # put data where loads will look
+            words.append(s_type(offset, self.reg(), BASE, 2))
         for _ in range(r.randrange(4, 9)):
             if r.random() < 0.4:           # a loop that runs 2 to 5 times
                 body = self.block(r.randrange(4, 15))

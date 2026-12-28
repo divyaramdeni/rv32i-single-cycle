@@ -49,7 +49,7 @@ def main():
     sim = OUT / "sim"
     subprocess.run(["iverilog", "-g2012", "-s", "trace_tb", "-o", str(sim),
                     *[f"{args.rtl}/{b}.sv" for b in BLOCKS],
-                    "tb/trace_tb.sv"], cwd=ROOT, check=True)
+                    "tb/checks.sv", "tb/trace_tb.sv"], cwd=ROOT, check=True)
 
     failures, seen, cov = 0, Counter(), Coverage()
     for seed in range(args.seed, args.seed + args.count):

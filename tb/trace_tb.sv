@@ -11,6 +11,12 @@ module trace_tb;
   imem u_imem (.addr(imem_addr), .instr(instr));
   dmem u_dmem (.clk(clk), .we(dmem_we), .funct3(dmem_funct3),
                .addr(dmem_addr), .wd(dmem_wdata), .rd(dmem_rdata));
+  checks u_checks (
+    .clk(clk), .rst_n(rst_n), .pc(dut.pc), .pc_next(dut.pc_next),
+    .instr(instr), .rd1(dut.rd1), .rd2(dut.rd2), .result(dut.result),
+    .reg_write(dut.reg_write), .mem_write(dut.mem_write),
+    .branch(dut.branch), .jal(dut.jal), .jalr(dut.jalr), .taken(dut.taken)
+  );
 
   always #5 clk = ~clk;
 
