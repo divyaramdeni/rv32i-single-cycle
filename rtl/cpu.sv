@@ -9,7 +9,8 @@ module cpu (
   output logic [31:0] dmem_wdata,
   input  logic [31:0] dmem_rdata
 );
-  logic [31:0] pc, pc_next, pc_plus4;
+  logic [31:0] pc, pc_next, pc_plus4, pc_target;
+  logic        taken;
   logic [31:0] rd1, rd2, imm, alu_a, alu_b, alu_y, result;
   logic        reg_write, mem_write, alu_src_a, alu_src_b;
   logic        branch, jal, jalr, zero;
@@ -18,7 +19,14 @@ module cpu (
 
   // 1. Fetch: which instruction?
   assign pc_plus4  = pc + 32'd4;
-  assign pc_next   = pc_plus4;
+  assign pc_target = pc + imm;
+
+  // beq/bge/bgeu jump when zero = 1; bne/blt/bltu jump when zero = 0
+  assign taken = branch && (zero ^ instr[12] ^ instr[14]);
+
+  assign pc_next = jalr         ? {alu_y[31:1], 1'b0} :
+                   jal || taken ? pc_target :
+                                  pc_plus4;
   assign imem_addr = pc;
 
   pc u_pc (.clk(clk), .rst_n(rst_n), .pc_next(pc_next), .pc(pc));
@@ -54,5 +62,8 @@ module cpu (
   assign dmem_wdata  = rd2;
 
   // 5. Write back: what goes into rd?
-  assign result = (result_src == 2'd1) ? dmem_rdata : alu_y;
+  assign result = (result_src == 2'd1) ? dmem_rdata :
+                  (result_src == 2'd2) ? pc_plus4   :   // jal, jalr
+                  (result_src == 2'd3) ? imm        :   // lui
+                                         alu_y;
 endmodule
