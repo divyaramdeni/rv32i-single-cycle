@@ -2,7 +2,12 @@ module cpu (
   input  logic        clk,
   input  logic        rst_n,
   output logic [31:0] imem_addr,
-  input  logic [31:0] instr
+  input  logic [31:0] instr,
+  output logic        dmem_we,
+  output logic [2:0]  dmem_funct3,
+  output logic [31:0] dmem_addr,
+  output logic [31:0] dmem_wdata,
+  input  logic [31:0] dmem_rdata
 );
   logic [31:0] pc, pc_next, pc_plus4;
   logic [31:0] rd1, rd2, imm, alu_a, alu_b, alu_y, result;
@@ -42,5 +47,12 @@ module cpu (
   alu u_alu (.a(alu_a), .b(alu_b), .op(alu_op), .y(alu_y), .zero(zero));
 
   // 4. Write back: what goes into rd?
-  assign result = alu_y;
+  // 4. Memory: the ALU has already worked out the address
+  assign dmem_we     = mem_write && rst_n;
+  assign dmem_funct3 = instr[14:12];
+  assign dmem_addr   = alu_y;
+  assign dmem_wdata  = rd2;
+
+  // 5. Write back: what goes into rd?
+  assign result = (result_src == 2'd1) ? dmem_rdata : alu_y;
 endmodule
