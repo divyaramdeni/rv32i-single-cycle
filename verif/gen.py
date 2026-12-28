@@ -100,6 +100,16 @@ class Generator:
                 words.append(i_type(distance + odd, link, 0, self.dest(), 0x67))
         return words
 
+    def far_jump(self):
+        """A jal or taken branch over 2048 bytes or more of skipped code."""
+        if self.r.random() < 0.5:
+            n = self.r.randrange(511, 1000)
+            jump = b_type(4 * (n + 1), 0, 0, 0)          # beq x0, x0
+        else:
+            n = self.r.randrange(511, 1500)
+            jump = j_type(4 * (n + 1), self.dest())
+        return [jump] + [self.simple() for _ in range(n)]
+
     def program(self):
         r, words = self.r, []
         for n in range(1, 32):             # give every register a value
@@ -114,4 +124,6 @@ class Generator:
                 words.append(b_type(-4 * (len(body) + 1), 0, COUNTER, 1))
             else:
                 words += self.block(r.randrange(10, 40))
+        if r.random() < 0.3:
+            words += self.far_jump() + self.block(10)
         return words + [0x00000073]        # ecall = stop
