@@ -141,7 +141,7 @@ Result: 16/16 caught.
 What the planted bugs taught us:
 
 - **The official tests aren't enough.** All 42 still passed with bug 15 in the design.
-- **100% coverage isn't proof.** Bug 11 was missed at first, because most loads read empty memory. We made each program store data first, and then it was caught.
+- **One hit is not enough.** With 193 of 193 bins reached, only 1 of 200 random programs caught bug 11, because most loads read empty memory. We made each program store data first, and then 46 of 200 caught it.
 
 ## Features
 
